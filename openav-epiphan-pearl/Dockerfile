@@ -1,4 +1,4 @@
-FROM golang:1.27.4@sha256:5e8afd493a7124a8586e134d9b532731161d4b9becf9dee5a5956b107426f93d AS builder
+FROM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS builder
 
 COPY source /go/src
 COPY go.mod go.sum /go/
@@ -25,7 +25,7 @@ RUN CGO_ENABLED=0 go build -tags timetzdata -o /go/bin/microservice
 RUN apt-get update && apt-get install -y --no-install-recommends libcap2-bin \
     && setcap 'cap_net_bind_service=+ep' /go/bin/microservice
 
-FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 # Pick up Alpine security fixes released after the base image was built (e.g. zlib).
 RUN apk upgrade --no-cache && adduser -D -H -u 10001 svc
 COPY --from=builder /go/bin/microservice /usr/local/bin/microservice
